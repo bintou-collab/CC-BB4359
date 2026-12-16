@@ -58,10 +58,19 @@ function draw() {
     }
   }
 
+    let eraser= 20;
+    for (let i=circles.length-1;i>=0; i--){
+    let c = circles[i];
+    let distance= dist(mouseX,mouseY, c.x,c.y);
+    if (distance <eraser + c.size/2){
+        circles.splice(i,1);
+        }
+    }
+
   //circle storing
   for (let i=0; i<circles.length; i++){
     let c= circles[i];
-    fill(173,216,230,100);
+    fill(173,216,230);
     noStroke();
     circle(c.x,c.y,c.size);
   }
@@ -77,13 +86,17 @@ function draw() {
     // Calculate the pinch "distance" between finger and thumb
     let pinch = dist(finger.x, finger.y, thumb.x, thumb.y);
 
+
     // This circle's size is controlled by a "pinch" gesture
     circles.push({
         x:centerX,
         y:centerY,
         size: pinch
     });
+  
   }
+
+
 }
 //   if (hands.length > 0){
 //         let hand= hands;
@@ -107,6 +120,10 @@ function gotHands(results) {
   hands = results;
   
 }
+
+
+   
+
 
 //this function was taken from LLM -- taught me to properly isolate the fingers
 //I am able to continue creating more signs 
