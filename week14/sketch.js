@@ -1,86 +1,108 @@
-//let handPose;
+let handPose;
 let video;
-// let hands = [];
-// let connections;
+let hands = [];
+let connections;
 let button;
 let timer = 15;
 let reset = false;
-let imageModelURL= "https://teachablemachine.withgoogle.com/models/ZECZvtdCd/";
-let classifier;
-let label ="Model loading...";
 
 async function setup() {
-  createCanvas(windowWidth, windowHeight); 
-   rectMode(CENTER);
+    createCanvas(windowWidth, windowHeight); 
+    rectMode(CENTER);
 
-  //handPose = await ml5.handPose({maxHands: 2}, {flipHorizontal: true});
-  // Create the video and hide it
-  video = createCapture(VIDEO, {flipped: true});
-  video.size(width/2, height/2);
-  video.hide();
-    classifier = await ml5.imageClassifier(imageModelURL);
-
-  classifier.classifyStart(video,gotResult);
+    handPose = await ml5.handPose({maxHands: 2}, {flipHorizontal: true});
+    // Create the video and hide it
+    video = createCapture(VIDEO, {flipped: true});
+    video.size(width/2, height/2);
+    video.hide();
 
  // start detecting hands from the webcam video
-  //handPose.detectStart(video, gotHands);
+    handPose.detectStart(video, gotHands);
   // Get the skeletal connection information
-  //connections = handPose.getConnections();
+    connections = handPose.getConnections();
  
 }
 
-function gotResult(results){
-    if (results && results){
-      label = results.label;
-    }
-}
 
 function draw() {
     background(220);
   // Draw the webcam video
-  image(video, 0, 0, width/2, height/2); 
-  fill(0);
-  textSize(24);
-  textAlign(CENTER, CENTER);
-  text(label, width/2, height - 40);
-  
-   curlyClock();
+    image(video, 0, 0, width/2, height/2);
+  //character clock
+    curlyClock();
 
-//   // Draw the skeleton connections
-//   for (let i = 0; i < hands.length; i++) {
-//     let hand = hands[i];
-//     //console.log(hand);
-//     for (let j = 0; j < connections.length; j++) {
-//       let pointAIndex = connections[j][0];
-//       let pointBIndex = connections[j][1];
-//       let pointA = hand.keypoints[pointAIndex];
-//       let pointB = hand.keypoints[pointBIndex];
-//       stroke(255, 0, 0);
-//       strokeWeight(2);
-//       line(pointA.x, pointA.y, pointB.x, pointB.y);
-//     }
-//   }
+  // Draw the skeleton connections
+  for (let i = 0; i < hands.length; i++) {
+    let hand = hands[i];
+    //console.log(hand);
+    for (let j = 0; j < connections.length; j++) {
+      let pointAIndex = connections[j][0];
+      let pointBIndex = connections[j][1];
+      let pointA = hand.keypoints[pointAIndex];
+      let pointB = hand.keypoints[pointBIndex];
+      stroke(255, 0, 0);
+      strokeWeight(2);
+      line(pointA.x, pointA.y, pointB.x, pointB.y);
+    }
+  }
 
-//   // Draw skeletal hands
-//    for (let i = 0; i < hands.length; i++) {
-//     let hand = hands[i];
-//     for (let j = 0; j < hand.keypoints.length; j++) {
-//       let keypoint = hand.keypoints[j];
-//       fill(0, 255, 0);
-//       noStroke();
-//       circle(keypoint.x, keypoint.y, 10);
-//     }
-//   }
+  // Draw skeletal hands
+   for (let i = 0; i < hands.length; i++) {
+    let hand = hands[i];
+    for (let j = 0; j < hand.keypoints.length; j++) {
+      let keypoint = hand.keypoints[j];
+      fill(0, 255, 0);
+      noStroke();
+      circle(keypoint.x, keypoint.y, 10);
+    }
+  }
+
+ 
+  asl();
  }
 
 
+// Callback function for when handPose outputs data
+function gotHands(results) {
+  // save the output to the hands variable
+  hands = results;
+}
 
-// // Callback function for when handPose outputs data
-// function gotHands(results) {
-//   // save the output to the hands variable
-//   hands = results;
-// }
+//this function was taken from LLM -- taught me to properly isolate the fingers
+//I am able to continue creating more signs 
+function isAsign(hand){
+    let wrist = hand.keypoints;
+    let indexTip = hand.keypoints[6];
+    let middleTip = hand.keypoints[7];
+    let ringTip = hand.keypoints[8];
+    let pinkyTip = hand.keypoints[9];
+    //excluding the thumb because the thumb needs to be up when making the A sign in sign language
 
+    //measuring the distance between each finger tip
+    let indexDist= dist(indexTip.x, indexTip.y, wrist.x, wrist.y);
+    let middleDist= dist(middleTip.x, middleTip.y, wrist.x, wrist.y);
+    let ringDist= dist(ringTip.x, ringTip.y, wrist.x, wrist.y);
+    let pinkyDist= dist(pinkyTip.x, pinkyTip.y, wrist.x, wrist.y);
+
+    let max= 100;
+    return (indexDist < max && middleDist < max && ringDist < max && pinkyDist < max);
+
+
+
+}
+//this function was updated by LLM -- taught me to detect what sign was used
+// I tested the code with the A sign then I continued coding on my own
+
+function asl(){
+    if (hands.length > 0){
+        let hand= hands;
+        if (isAsign(hand)){
+            fill(255,0,0);
+            textSize(32);
+            text("A detected", 50,50);
+        }
+    }
+}
 
 
 
