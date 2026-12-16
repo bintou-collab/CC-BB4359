@@ -5,6 +5,7 @@ let connections;
 let button;
 let timer = 15;
 let reset = false;
+let circles= [];
 
 async function setup() {
     createCanvas(windowWidth, windowHeight); 
@@ -57,60 +58,94 @@ function draw() {
     }
   }
 
- 
-  asl();
- }
+  //circle storing
+  for (let i=0; i<circles.length; i++){
+    let c= circles[i];
+    fill(173,216,230,100);
+    noStroke();
+    circle(c.x,c.y,c.size);
+  }
+
+   if (hands.length > 0) {
+    // Find the index finger tip and thumb tip
+    let finger = hands[0].index_finger_tip;
+    let thumb = hands[0].thumb_tip;
+
+    // Draw circles at finger positions
+    let centerX = (finger.x + thumb.x) / 2;
+    let centerY = (finger.y + thumb.y) / 2;
+    // Calculate the pinch "distance" between finger and thumb
+    let pinch = dist(finger.x, finger.y, thumb.x, thumb.y);
+
+    // This circle's size is controlled by a "pinch" gesture
+    circles.push({
+        x:centerX,
+        y:centerY,
+        size: pinch
+    });
+  }
+}
+//   if (hands.length > 0){
+//         let hand= hands;
+//         if (isAsign(hand)){
+//             fill(255,0,0);
+//             textSize(32);
+//             text("A detected", 50,50);
+//         }
+//         else if (isBsign(hand)){
+//             fill(255,0,0);
+//             textSize(32);
+//             text("B detected", 50,50);
+//         }
+//     }
+
 
 
 // Callback function for when handPose outputs data
 function gotHands(results) {
   // save the output to the hands variable
   hands = results;
+  
 }
 
 //this function was taken from LLM -- taught me to properly isolate the fingers
 //I am able to continue creating more signs 
-function isAsign(hand){
-    let wrist = hand.keypoints;
-    let indexTip = hand.keypoints[6];
-    let middleTip = hand.keypoints[7];
-    let ringTip = hand.keypoints[8];
-    let pinkyTip = hand.keypoints[9];
-    //excluding the thumb because the thumb needs to be up when making the A sign in sign language
+// function isAsign(hand){
+//     let wrist = hand.keypoints;
+//     let indexTip = hand.keypoints[6];
+//     let middleTip = hand.keypoints[7];
+//     let ringTip = hand.keypoints[8];
+//     let pinkyTip = hand.keypoints[9];
+//     //excluding the thumb because the thumb needs to be up when making the A sign in sign language
 
-    //measuring the distance between each finger tip
-    let indexDist= dist(indexTip.x, indexTip.y, wrist.x, wrist.y);
-    let middleDist= dist(middleTip.x, middleTip.y, wrist.x, wrist.y);
-    let ringDist= dist(ringTip.x, ringTip.y, wrist.x, wrist.y);
-    let pinkyDist= dist(pinkyTip.x, pinkyTip.y, wrist.x, wrist.y);
+//     //measuring the distance between each finger tip
+//     let indexDist= dist(indexTip.x, indexTip.y, wrist.x, wrist.y);
+//     let middleDist= dist(middleTip.x, middleTip.y, wrist.x, wrist.y);
+//     let ringDist= dist(ringTip.x, ringTip.y, wrist.x, wrist.y);
+//     let pinkyDist= dist(pinkyTip.x, pinkyTip.y, wrist.x, wrist.y);
 
-    let max= 100;
-    return (indexDist < max && middleDist < max && ringDist < max && pinkyDist < max);
+//     let max= 100;
+//     return (indexDist < max && middleDist < max && ringDist < max && pinkyDist < max);
+// }
 
 
 
-}
-//this function was updated by LLM -- taught me to detect what sign was used
-// I tested the code with the A sign then I continued coding on my own
+// function isBsign(hand){
+//     let wrist = hand.keypoints;
+//     let thumbTip = hands[0].thumb_tip;
 
-function asl(){
-    if (hands.length > 0){
-        let hand= hands;
-        if (isAsign(hand)){
-            fill(255,0,0);
-            textSize(32);
-            text("A detected", 50,50);
-        }
-    }
-}
+//     //measuring the distance between each finger tip
+//     let thumbDist= dist(thumbTip.x, thumbTip.y, wrist.x, wrist.y);
 
+//     let max= 100;
+//     return (thumbDist < max);
+// }
 
 
 function startTimer(){
     timer = 15;
     reset= true;
 }
-
 
 //CURLY CLOCK
 
@@ -222,6 +257,8 @@ function curlyClock(){
     if (reset){
         text(timer, 10,280); 
     }
+    // let a = createA ('week14\media\Guide.png', 'Guide');
+    // a.position(500,500);
     
   pop(); //fixed by LLM - it allows the clock to be on the right side of the video
 }
