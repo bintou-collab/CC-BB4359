@@ -30,7 +30,7 @@ async function setup() {
 // }
 
 function draw() {
-    background(220);
+    background(12,199,246);
   // Draw the webcam video
     image(video, 0, 0, width/2, height/2);
   //character clock
@@ -284,16 +284,17 @@ function curlyClock(){
     else if (reset&& timer=== 0){
         text("TIMES UP!", 10, 200);
         gameStarted = false;
+        button.show();
     }
    
     
   pop(); //fixed by LLM - it allows the clock to be on the right side of the video
 }
 function startGame(){
+    button.hide();
     gameStarted= true;
     reset= true;
     timer= 15;
-    button.hide();
 }
 
 function bubbleGum(){
