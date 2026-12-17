@@ -282,7 +282,7 @@ function curlyClock(){
         text(timer, 10,280); 
     }
     else if (reset&& timer=== 0){
-        text("TIMES UP!", 10, 200);
+        text("TIMES UP!", 10, 300);
         gameStarted = false;
         button.show();
     }
