@@ -7,10 +7,13 @@ let timer = 15;
 let reset = false;
 let circles= [];
 let gameStarted= false;
+let sound;
 
 async function setup() {
     createCanvas(windowWidth, windowHeight); 
     rectMode(CENTER);
+    sound =await loadSound('assets/658341__josefpres__8-bit-game-loop-012-simple-mix-4-long-120-bpm.wav');
+    sound.play();
 
     handPose = await ml5.handPose({maxHands: 2}, {flipHorizontal: true});
     // Create the video and hide it
