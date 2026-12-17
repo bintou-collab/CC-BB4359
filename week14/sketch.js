@@ -6,6 +6,7 @@ let button;
 let timer = 15;
 let reset = false;
 let circles= [];
+let gameStarted= false;
 
 async function setup() {
     createCanvas(windowWidth, windowHeight); 
@@ -23,7 +24,10 @@ async function setup() {
     connections = handPose.getConnections();
  
 }
-
+// function startGame(){
+//     gameStarted= true;
+//     button.hide();
+// }
 
 function draw() {
     background(220);
@@ -75,7 +79,7 @@ function draw() {
     circle(c.x,c.y,c.size);
   }
 
-   if (hands.length > 0) {
+   if (gameStarted && hands.length > 0) {
     // Find the index finger tip and thumb tip
     let finger = hands[0].index_finger_tip;
     let thumb = hands[0].thumb_tip;
@@ -94,6 +98,9 @@ function draw() {
         size: pinch
     });
   
+  }
+  else if (timer===0){
+    gameStarted=false;
   }
 
 
@@ -253,7 +260,7 @@ function curlyClock(){
     button = createButton('START');
     button.position(width * 0.75 , 590); //started with LLM help but I changed given coordinates to fit my liking
     //repositions the button underneath the curly clock no matter the width of the screen
-    button.mousePressed(startTimer);
+    button.mousePressed(startGame);
     button.size(100,50);
     button.style("font-family", "Bodoni");
     button.style("font-size", "20px");
@@ -265,19 +272,28 @@ function curlyClock(){
     noStroke();
     textAlign(CENTER);
     textFont('Courier New');
-    if (timer>0 && reset){
+    if (gameStarted && timer>0 && reset){
         if (frameCount%60 == 0 && timer > 0){
             timer --;
         }
     }
 
-    if (reset){
+    if (reset && timer >0){
         text(timer, 10,280); 
     }
-    // let a = createA ('week14\media\Guide.png', 'Guide');
-    // a.position(500,500);
+    else if (reset&& timer=== 0){
+        text("TIMES UP!", 10, 200);
+        gameStarted = false;
+    }
+   
     
   pop(); //fixed by LLM - it allows the clock to be on the right side of the video
+}
+function startGame(){
+    gameStarted= true;
+    reset= true;
+    timer= 15;
+    button.hide();
 }
 
 function bubbleGum(){
