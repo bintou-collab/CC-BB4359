@@ -27,10 +27,6 @@ async function setup() {
     connections = handPose.getConnections();
  
 }
-// function startGame(){
-//     gameStarted= true;
-//     button.hide();
-// }
 
 function draw() {
     background(12,199,246);
