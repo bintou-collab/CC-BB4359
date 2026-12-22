@@ -2,6 +2,9 @@ let handPose;
 let video;
 let hands = [];
 let connections;
+let penX= 105;
+let penY= 70;
+let drawing=[];
 
 async function setup() {
   createCanvas(640, 480);
@@ -35,21 +38,51 @@ function draw() {
       line(pointA.x, pointA.y, pointB.x, pointB.y);
     }
   }
-
-  // Draw skeletal hands
-   for (let i = 0; i < hands.length; i++) {
-    let hand = hands[i];
-    for (let j = 0; j < hand.keypoints.length; j++) {
-      let keypoint = hand.keypoints[j];
-      fill(0, 255, 0);
-      noStroke();
-      circle(keypoint.x, keypoint.y, 10);
-    }
+   //leaving a trail to make it look like we are drawing with the pen
+  for (let i=0; i<drawing.length; i++){
+    let draw= drawing[i];
+    fill(0,200,255); 
+    noStroke();
+    push();
+    translate(draw.x,draw.y);
+    polarEllipses(10,60,20,20); //took the hair puff from the curly clock because I liked the unique shape. I changed it a bit to get a different shape 
+    pop();
   }
+
+
+  // Draw fingers I am using
+  if (hands.length> 0){
+    let finger = hands[0].index_finger_tip;
+    let thumb = hands[0].thumb_tip;
+    fill(255,200,0);
+    noStroke();
+    circle(thumb.x,thumb.y, 10);
+    circle(finger.x, finger.y, 10);
+
+
+    let centerX = (finger.x + thumb.x) / 2;
+    let centerY = (finger.y + thumb.y) / 2;
+    let pinch = dist(finger.x, finger.y, thumb.x, thumb.y) < 30; //distance between the fingers
+
+    if (pinch && dist(centerX, centerY, penX, penY) < 65){ // calculating the distance of fingers and positioned at the center of the pen
+        penX= centerX; // the pen moves with the fingers
+        penY = centerY;
+        drawing.push({x:penX,y:penY}); // the LLm helped me with connecting the coordinates of the pen to the circles
+    }    
+  }
+
+  pen(penX, penY);
+
+  function pen(x,y){
+    push();
+    translate(x,y); 
+     rect(-65, -20, 100, 40, 20, 0,0,20); //Reset to the origin. The LLM helped me reposition the pen x and y coordinates so whenever I pinch the pen. It moves with where my fingers are
+     noStroke();
+     triangle(35, -20, 35, 20, 65, 0);
+    pop();
+  }
+
 }
-
-
-
 
 
 // Callback function for when handPose outputs data
