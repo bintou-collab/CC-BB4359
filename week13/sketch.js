@@ -30,7 +30,6 @@ function gotResult(results){
     if (results && results.length > 0){
         label = results[0].label;
         confidence ="Confidence: " + nf(results[0].confidence,0,2);
-
     }
 }
 
