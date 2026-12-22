@@ -26,7 +26,6 @@ function draw(){
 function drums(){
     ellipse(x,y,50,50);
     rect(x, y, 50, 100, 0, 20,20,0); 
-
 }
 
 function mousePressed(){
